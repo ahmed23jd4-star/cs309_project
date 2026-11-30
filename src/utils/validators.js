@@ -7,6 +7,8 @@ export function validateRegister(f) {
   if (!isEmail(f.email)) e.email = "Enter a valid email address.";
   if (!isPhone(f.phone)) e.phone = "Enter a valid Egyptian mobile number.";
   if (!f.role) e.role = "Choose your role.";
+  if ((f.role === "staff" || f.role === "moderator") && !(f.staffCode || "").trim())
+    e.staffCode = "Staff and moderator accounts need the staff code.";
   if (f.password.length < 8) e.password = "Password must be at least 8 characters.";
   else if (!/[A-Za-z]/.test(f.password) || !/\d/.test(f.password))
     e.password = "Password must contain letters and numbers.";
