@@ -19,7 +19,6 @@ async function userFromRequest(req) {
   }
 }
 
-// Requires a valid login token. Sets req.user.
 async function protect(req, res, next) {
   const user = await userFromRequest(req);
   if (!user) return res.status(401).json({ message: "Please log in first." });
@@ -27,13 +26,11 @@ async function protect(req, res, next) {
   next();
 }
 
-// Sets req.user when a valid token is sent, but lets guests through too.
 async function optionalAuth(req, _res, next) {
   req.user = await userFromRequest(req);
   next();
 }
 
-// Use after protect: only lets the listed roles through.
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
@@ -44,7 +41,6 @@ function requireRole(...roles) {
 }
 
 const isStaff = (user) => Boolean(user && STAFF_ROLES.includes(user.role));
-// Moderators do everything staff do, and they also moderate content (any post, any review).
 const isModerator = (user) => Boolean(user && user.role === "moderator");
 
 module.exports = { protect, optionalAuth, requireRole, signToken, isStaff, isModerator, STAFF_ROLES };

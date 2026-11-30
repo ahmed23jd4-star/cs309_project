@@ -15,7 +15,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Hash the password whenever it is set or changed.
 userSchema.pre("save", async function hashPassword() {
   if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 10);
@@ -25,7 +24,6 @@ userSchema.methods.checkPassword = function checkPassword(plain) {
   return bcrypt.compare(plain, this.password);
 };
 
-// Never send the password hash to the client.
 userSchema.set("toJSON", {
   transform: (_doc, ret) => {
     delete ret.password;

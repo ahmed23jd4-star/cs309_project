@@ -7,7 +7,6 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
 
-  // On page load, use the saved token to get the logged-in user.
   useEffect(() => {
     if (!getToken()) return;
     api("/auth/me")

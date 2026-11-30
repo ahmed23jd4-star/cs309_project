@@ -1,5 +1,3 @@
-// One place for every call to the Express API.
-// The API is on the same domain under /api (on Vercel, and locally through the "proxy" in package.json).
 export const API_URL = (process.env.REACT_APP_API_URL || "/api").replace(/\/$/, "");
 
 const TOKEN_KEY = "clf_token";
@@ -39,7 +37,6 @@ export async function api(path, { method = "GET", body, form } = {}) {
   return data;
 }
 
-// Builds "?a=1&b=2" from an object, skipping empty values.
 export const toQuery = (params) => {
   const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== "" && v != null)).toString();
   return qs ? `?${qs}` : "";

@@ -1,10 +1,8 @@
-// Builds the Express app (routes, CORS, errors). server.js starts it.
 const express = require("express");
 const cors = require("cors");
 
 const app = express();
 
-// Allow the React app (localhost in development, Vercel online) to call the API.
 const allowed = (process.env.CLIENT_URL || "http://localhost:3000")
   .split(",")
   .map((s) => s.trim().replace(/\/$/, ""))
@@ -30,8 +28,6 @@ app.use("/api/reviews", require("./routes/reviews"));
 
 app.use((_req, res) => res.status(404).json({ message: "Route not found." }));
 
-// One place that turns errors into clear JSON responses.
-// eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   if (err.name === "ValidationError") {
     const errors = Object.fromEntries(Object.entries(err.errors).map(([key, e]) => [key, e.message]));
