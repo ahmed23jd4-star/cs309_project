@@ -1,8 +1,12 @@
 const express = require("express");
 const User = require("../models/User");
 const { protect, signToken } = require("../middleware/auth");
+const { isValidCode } = require("../utils/signupCodes");
 
 const router = express.Router();
+
+// "admin" is left out on purpose: nobody can register as admin.
+const SIGNUP_ROLES = ["student", "staff", "moderator"];
 
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim());
 const isPhone = (v) => /^(\+?20|0)?1[0125]\d{8}$/.test(String(v || "").replace(/\s|-/g, ""));
@@ -16,13 +20,13 @@ router.post("/register", async (req, res) => {
   if (!isPhone(phone)) errors.phone = "Enter a valid Egyptian mobile number.";
   if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password))
     errors.password = "Password must be at least 8 characters with letters and numbers.";
-  if (!User.ROLES.includes(role)) errors.role = "Choose a valid role.";
+  if (!SIGNUP_ROLES.includes(role)) errors.role = "Choose a valid role.";
   if (Object.keys(errors).length) return res.status(400).json({ message: "Please fix the errors.", errors });
 
   if (role !== "student") {
-    const code = process.env.STAFF_SIGNUP_CODE;
-    if (!code || staffCode !== code) {
-      return res.status(403).json({ message: "Invalid staff code.", errors: { staffCode: "Invalid staff code." } });
+    if (!(await isValidCode(staffCode))) {
+      const message = "Wrong or expired code. Ask the admin for the current one.";
+      return res.status(403).json({ message, errors: { staffCode: message } });
     }
   }
 

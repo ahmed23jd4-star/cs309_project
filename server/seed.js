@@ -7,6 +7,7 @@ const Image = require("./models/Image");
 const Cart = require("./models/Cart");
 const Claim = require("./models/Claim");
 const Review = require("./models/Review");
+const SignupCode = require("./models/SignupCode");
 
 const USERS = [
   { name: "Sara Staff", email: "staff@campus.test", phone: "01011111111", role: "staff", password: "Staff12345" },
@@ -22,7 +23,7 @@ async function run() {
   const reset = process.argv.includes("--reset");
 
   if (reset) {
-    await Promise.all([User, Item, Image, Cart, Claim, Review].map((M) => M.deleteMany({})));
+    await Promise.all([User, Item, Image, Cart, Claim, Review, SignupCode].map((M) => M.deleteMany({})));
     console.log("Old data removed.");
   } else if (await User.exists({})) {
     console.log("The database already has users. Nothing was added. Use `npm run seed -- --reset` to start over.");

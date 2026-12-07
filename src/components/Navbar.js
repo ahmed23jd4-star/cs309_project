@@ -17,12 +17,18 @@ export default function Navbar() {
     <header className="nav">
       <Link to="/" className="brand">🎒 Campus Lost &amp; Found</Link>
       <nav>
-        <NavLink to="/" end>Home</NavLink>
-        <NavLink to="/items">Browse</NavLink>
-        {user && <NavLink to="/items/new">Report item</NavLink>}
-        {user && <NavLink to="/cart">Claim list{count > 0 && <span className="pill">{count}</span>}</NavLink>}
-        {user && <NavLink to="/claims">My claims</NavLink>}
-        {isStaff && <NavLink to="/staff">Staff</NavLink>}
+        {user?.role === "admin" ? (
+          <NavLink to="/admin">Sign-up code</NavLink>
+        ) : (
+          <>
+            <NavLink to="/" end>Home</NavLink>
+            <NavLink to="/items">Browse</NavLink>
+            {user && <NavLink to="/items/new">Report item</NavLink>}
+            {user && <NavLink to="/cart">Claim list{count > 0 && <span className="pill">{count}</span>}</NavLink>}
+            {user && <NavLink to="/claims">My claims</NavLink>}
+            {isStaff && <NavLink to="/staff">Staff</NavLink>}
+          </>
+        )}
         {user ? (
           <>
             <NavLink to="/profile">Profile</NavLink>

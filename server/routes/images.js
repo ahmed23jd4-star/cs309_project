@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const Image = require("../models/Image");
 const { protect } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
+const { toImagePath } = require("../utils/imagePath");
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.post("/", protect, upload.single("image"), async (req, res) => {
     size: req.file.size,
     uploadedBy: req.user._id,
   });
-  res.status(201).json({ id: image._id });
+  res.status(201).json({ id: image._id, path: toImagePath(image._id) });
 });
 
 

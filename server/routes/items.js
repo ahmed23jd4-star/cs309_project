@@ -6,6 +6,7 @@ const Item = require("../models/Item");
 const Image = require("../models/Image");
 const Claim = require("../models/Claim");
 const { protect, isModerator } = require("../middleware/auth");
+const { imageIdOf } = require("../utils/imagePath");
 
 const router = express.Router();
 
@@ -18,9 +19,10 @@ function pick(body) {
   return data;
 }
 
-async function checkImage(imageId, user) {
-  if (!imageId) return null;
-  if (!mongoose.isValidObjectId(imageId)) return "Invalid image.";
+async function checkImage(value, user) {
+  if (!value) return null;
+  const imageId = imageIdOf(value);
+  if (!imageId) return "Invalid image.";
   const image = await Image.findById(imageId).select("uploadedBy");
   if (!image) return "Image not found. Upload it again.";
   if (!image.uploadedBy.equals(user._id)) return "You can only use images you uploaded.";
@@ -61,14 +63,14 @@ router.put("/:id", protect, async (req, res) => {
     return res.status(400).json({ message: "This item was already returned and can no longer be edited." });
   }
   const data = pick(req.body);
-  if (data.image !== undefined && String(data.image) !== String(item.image)) {
+  if (data.image !== undefined && imageIdOf(data.image) !== imageIdOf(item.image)) {
     const imageError = await checkImage(data.image, req.user);
     if (imageError) return res.status(400).json({ message: imageError });
   }
-  const oldImage = item.image;
+  const oldImage = imageIdOf(item.image);
   item.set(data);
   await item.save();
-  if (oldImage && String(oldImage) !== String(item.image)) await Image.deleteOne({ _id: oldImage });
+  if (oldImage && oldImage !== imageIdOf(item.image)) await Image.deleteOne({ _id: oldImage });
   res.json({ item });
 });
 
@@ -77,7 +79,8 @@ router.delete("/:id", protect, async (req, res) => {
   const item = await loadEditable(req, res);
   if (!item) return;
   await item.deleteOne();
-  if (item.image) await Image.deleteOne({ _id: item.image });
+  const imageId = imageIdOf(item.image);
+  if (imageId) await Image.deleteOne({ _id: imageId });
   // Close any claims still waiting on this post.
   await Claim.updateMany(
     { item: item._id, status: "pending" },
