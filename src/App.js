@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route, Link } from "react-router-dom";
+import { Routes, Route, Link, Navigate } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Register from "./components/Register";
@@ -13,6 +13,8 @@ import EditItem from "./pages/EditItem";
 import CartPage from "./pages/CartPage";
 import MyClaims from "./pages/MyClaims";
 import StaffDashboard from "./pages/StaffDashboard";
+import AdminPage from "./pages/AdminPage";
+import { useAuth } from "./context/AuthContext";
 
 const NotFound = () => (
   <div className="card">
@@ -22,6 +24,25 @@ const NotFound = () => (
 );
 
 export default function App() {
+  const { user } = useAuth();
+  const adminPage = <ProtectedRoute roles={["admin"]}><AdminPage /></ProtectedRoute>;
+
+  // The admin only has the code page and their profile.
+  if (user?.role === "admin") {
+    return (
+      <>
+        <Navbar />
+        <main>
+          <Routes>
+            <Route path="/admin" element={adminPage} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="*" element={<Navigate to="/admin" replace />} />
+          </Routes>
+        </main>
+      </>
+    );
+  }
+
   return (
     <>
       <Navbar />
@@ -38,6 +59,7 @@ export default function App() {
           <Route path="/cart" element={<ProtectedRoute><CartPage /></ProtectedRoute>} />
           <Route path="/claims" element={<ProtectedRoute><MyClaims /></ProtectedRoute>} />
           <Route path="/staff" element={<ProtectedRoute roles={["staff", "moderator"]}><StaffDashboard /></ProtectedRoute>} />
+          <Route path="/admin" element={adminPage} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

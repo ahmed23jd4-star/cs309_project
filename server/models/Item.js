@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { imageIdOf, toImagePath } = require("../utils/imagePath");
 
 const CATEGORIES = ["Electronics", "Bags", "Keys", "ID Cards", "Books", "Clothing", "Accessories", "Other"];
 
@@ -10,7 +11,12 @@ const itemSchema = new mongoose.Schema(
     category: { type: String, enum: CATEGORIES, required: true },
     location: { type: String, required: true, trim: true, maxlength: 100 },
     date: { type: Date, required: true }, // when it was lost / found
-    image: { type: mongoose.Schema.Types.ObjectId, ref: "Image", default: null },
+    image: {
+      type: String, // path of the photo, e.g. /api/images/<id>
+      default: null,
+      set: toImagePath,
+      validate: { validator: (v) => !v || Boolean(imageIdOf(v)), message: "Invalid image." },
+    },
     owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     status: { type: String, enum: ["open", "returned"], default: "open" },
     returnedTo: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },

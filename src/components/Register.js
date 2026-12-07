@@ -57,7 +57,7 @@ export default function Register() {
           </select>
         </Field>
         {needsCode && (
-          <Field label="Staff code (given by the lost & found office)" name="staffCode" value={form.staffCode} onChange={onChange} error={errors.staffCode} />
+          <Field label="Sign-up code (ask the admin, it changes every 15 minutes)" name="staffCode" value={form.staffCode} onChange={onChange} error={errors.staffCode} />
         )}
         <Field label="Password" name="password" type="password" value={form.password} onChange={onChange} error={errors.password} />
         <Field label="Confirm password" name="confirmPassword" type="password" value={form.confirmPassword} onChange={onChange} error={errors.confirmPassword} />

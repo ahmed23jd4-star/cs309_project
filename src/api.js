@@ -5,7 +5,8 @@ export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (token) =>
   token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY);
 
-export const imageUrl = (id) => (id ? `${API_URL}/images/${id}` : null);
+// Takes the stored path (/api/images/<id>) or an old bare id.
+export const imageUrl = (image) => (image ? `${API_URL}/images/${String(image).split("/").pop()}` : null);
 
 export class ApiError extends Error {
   constructor(message, status, errors) {

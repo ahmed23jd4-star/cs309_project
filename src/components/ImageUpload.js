@@ -26,8 +26,8 @@ export default function ImageUpload({ value, onChange }) {
     try {
       const form = new FormData();
       form.append("image", file);
-      const { id } = await api("/images", { method: "POST", form });
-      onChange(id);
+      const { path } = await api("/images", { method: "POST", form });
+      onChange(path);
     } catch (err) {
       setError(err.message);
       setPreview(value ? imageUrl(value) : null);

@@ -22,6 +22,10 @@ async function userFromRequest(req) {
 async function protect(req, res, next) {
   const user = await userFromRequest(req);
   if (!user) return res.status(401).json({ message: "Please log in first." });
+  // The admin only manages the sign-up code (and their own account).
+  if (user.role === "admin" && !["/api/auth", "/api/admin"].includes(req.baseUrl)) {
+    return res.status(403).json({ message: "The admin account only manages sign-up codes." });
+  }
   req.user = user;
   next();
 }
