@@ -10,7 +10,8 @@
     "seed": "node seed.js",
     "codes": "node codes.js",
     "make-admin": "node make-admin.js",
-    "migrate-images": "node migrate-images.js"
+    "migrate-images": "node migrate-images.js",
+    "clean-images": "node clean-images.js"
   },
   "engines": {
     "node": ">=20"
