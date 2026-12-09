@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { api, imageUrl } from "../api";
 
 const MAX_MB = 2;
+
+// Deletes a photo nobody uses. The server refuses if a post uses it, so errors are ignored.
+const discard = (image) => image && api(`/images/${String(image).split("/").pop()}`, { method: "DELETE" }).catch(() => {});
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 
@@ -28,6 +31,7 @@ export default function ImageUpload({ value, onChange }) {
       form.append("image", file);
       const { path } = await api("/images", { method: "POST", form });
       onChange(path);
+      discard(value); // the photo that was selected before this one
     } catch (err) {
       setError(err.message);
       setPreview(value ? imageUrl(value) : null);
@@ -39,6 +43,7 @@ export default function ImageUpload({ value, onChange }) {
   const remove = () => {
     setPreview(null);
     onChange(null);
+    discard(value);
   };
 
   return (
